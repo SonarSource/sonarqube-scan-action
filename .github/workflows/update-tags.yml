@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Parse semver
         uses: madhead/semver-utils@b1422b43403574ed9de5b73bc37b3a33fa63ba48 # v5.1.2
@@ -26,6 +28,5 @@ jobs:
           MAJOR: ${{ steps.version.outputs.major }}
           MINOR: ${{ steps.version.outputs.minor }}
         run: |
-          for b in "v${MAJOR}" "v${MAJOR}.${MINOR}"; do
-            git push origin "${GITHUB_SHA}:refs/heads/${b}"
-          done
+          git push origin "${GITHUB_SHA}:refs/heads/v${MAJOR}.${MINOR}"
+          git push origin "${GITHUB_SHA}:refs/heads/v${MAJOR}" || echo "::warning::v${MAJOR} not fast-forwarded (older release line)"
