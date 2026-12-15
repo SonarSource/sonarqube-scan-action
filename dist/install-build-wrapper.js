@@ -1,8 +1,10 @@
-import { g as getExecOutput, a as addPath, i as info, s as setOutput, b as setFailed, e as exec, c as startGroup, d as endGroup } from './core-w6vZwEji.js';
-import * as fs from 'fs';
+import { g as getExecOutput, a as addPath, i as info, s as setOutput, b as setFailed, e as exec, c as startGroup, d as extractZip, f as endGroup } from './tool-cache-pnGMaGyq.js';
+import * as fs from 'node:fs';
+import * as path$1 from 'node:path';
 import * as path from 'path';
 import 'os';
 import 'crypto';
+import 'fs';
 import 'http';
 import 'https';
 import 'net';
@@ -31,6 +33,7 @@ import 'node:dns';
 import 'string_decoder';
 import 'child_process';
 import 'timers';
+import 'stream';
 
 // SonarQube Scan Action
 // Copyright (C) SonarSource Sàrl
@@ -209,7 +212,7 @@ function getEnvVariables() {
 
 async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   const { runnerArch, runnerOS, runnerTemp } = runnerEnv;
-  const tmpZipPath = path.join(
+  const tmpZipPath = path$1.join(
     runnerTemp,
     `build-wrapper-${runnerOS}-${runnerArch}.zip`
   );
@@ -225,7 +228,7 @@ async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   await exec("curl", ["-sSLo", tmpZipPath, downloadUrl]);
 
   info("Decompressing");
-  await exec("unzip", ["-o", "-d", runnerTemp, tmpZipPath]);
+  await extractZip(tmpZipPath, runnerTemp);
 
   endGroup();
 }
