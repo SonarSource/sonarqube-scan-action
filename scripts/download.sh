@@ -60,8 +60,12 @@ download() {
 
 decompress() {
   echo "Decompressing"
-  unzip -o -d "${INSTALL_PATH}" "${TMP_ZIP_PATH}"
-  check_status "Failed to unzip the archive into '${INSTALL_PATH}'"
+  if [[ "${RUNNER_OS:-}" == "Windows" ]]; then
+    "${SYSTEMROOT:-C:/Windows}/System32/tar.exe" -xf "${TMP_ZIP_PATH}" -C "${INSTALL_PATH}"
+  else
+    unzip -o -d "${INSTALL_PATH}" "${TMP_ZIP_PATH}"
+  fi
+  check_status "Failed to extract the archive into '${INSTALL_PATH}'"
 }
 
 ####################################################################################

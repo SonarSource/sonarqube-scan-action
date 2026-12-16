@@ -18,9 +18,10 @@
 
 import * as core from "@actions/core";
 import * as exec from "@actions/exec";
-import * as fs from "fs";
-import * as path from "path";
-import { getBuildWrapperInfo, getRealPath, getSonarHostUrl } from "./utils";
+import * as tc from "@actions/tool-cache";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { getBuildWrapperInfo, getRealPath, getSonarHostUrl } from "./utils.js";
 
 async function installMacOSPackages() {
   if (process.platform === "darwin") {
@@ -62,7 +63,7 @@ async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   await exec.exec("curl", ["-sSLo", tmpZipPath, downloadUrl]);
 
   core.info("Decompressing");
-  await exec.exec("unzip", ["-o", "-d", runnerTemp, tmpZipPath]);
+  await tc.extractZip(tmpZipPath, runnerTemp);
 
   core.endGroup();
 }
